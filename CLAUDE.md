@@ -19,7 +19,12 @@ Everything is in one file: index.html (HTML, CSS and JavaScript, no build step).
   Keys: "s:<letter>" for letter sounds, "w:<word>" for words. A recording always beats text-to-speech.
 - audio/voice.js holds a built-in UK voice (HeyGen voice "Joanna"): one MP3 clip per word plus the prompts
   ("Find the", "Yes!", "Well done!"...). Order of preference for a word: grown-up recording, then voice.js, then text-to-speech.
-  Letter sounds are NOT in voice.js: HeyGen adds a vowel to b, d, g, t ("buh"), same as text-to-speech.
+  Letter sounds (keys s_a..s_z) are cut out of the UK words, not generated alone: HeyGen and text-to-speech
+  both add "uh" to a lone t, b, d, g. Sources: vowels from at/egg/it/ox/up, t from "at", p from "up", c/k from "ink",
+  x from "fox", s from "yes", f from "off", z from "buzz", m from "gum", n from "fin", l from "ball", h from "hat",
+  v from "van", w from "web", y from "yum", r from "run", q from "quiz"; b/d/g/j are the start of bat/dig/gas/jam
+  clipped just into the vowel. Continuants (f, s, z, v, m, n, l, r) are stretched so a child can hear them.
+  voice.js is the UK pronunciation model; grown-up recordings are an optional override.
 
 ## Design rules
 - Vowels are red (#e63946), consonants dark ink. Matches the printed workbook.
@@ -34,7 +39,7 @@ Text-to-speech (speechSynthesis) cannot say pure phonics sounds: "t" comes out a
 The fallback hint spellings are in the HINT object in the script.
 
 ## Next steps
-1. Record all 26 sounds on the tablet and check them with the child.
+1. Listen to all 26 built-in sounds on the tablet; replace any weak one (re-cut from another word).
 2. Host it so it opens without a login (GitHub Pages from this repo) and can be added to the home screen.
    The microphone needs https (or a local file), so hosting also matters for recording.
 3. Later: one app with maths, shapes and colours alongside this. Wrap it as an Android app.
