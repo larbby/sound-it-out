@@ -6,11 +6,15 @@ Everything is in one file: index.html (HTML, CSS and JavaScript, no build step).
 ## What it does
 - Sounds: swipe through a to z. Each letter has a picture and says its sound, then the word.
 - Join: consonant + vowel blends (ma, me, mi...). Hidden in the "2 to 3" age mode.
-- Words: 20 short words (cat, dog, pig...). Taps sound each letter out, then say the word.
+- Words: 9 two-letter words (up, in, on...) and 38 three-letter words (cat, dog, pig...), switched with the "at" / "cat" chips.
+  Taps sound each letter out, then say the word once.
 - Play: "Find the cat!" picture game (or letters). Stars and confetti for right answers.
+  Every item comes up as the target once before any repeats, and the wrong choices are the least-shown items.
 - Grown-up settings: press and hold the cog for 1.3 seconds. Age mode (2 to 3 / 3 to 5),
-  number of choices (2 or 3), voice speed, show capitals, reset stars.
+  number of choices (2 or 3), voice speed, voice picker (UK voices first), My voice recorder, show capitals, reset stars.
 - Settings and stars are saved in localStorage under the key "sio".
+- Recordings are saved in IndexedDB (database "sio-audio", store "rec") as trimmed 16-bit mono PCM.
+  Keys: "s:<letter>" for letter sounds, "w:<word>" for words. A recording always beats text-to-speech.
 
 ## Design rules
 - Vowels are red (#e63946), consonants dark ink. Matches the printed workbook.
@@ -18,16 +22,17 @@ Everything is in one file: index.html (HTML, CSS and JavaScript, no build step).
 - Big tap targets, no text the child must read, no fail state. Wrong answers wobble and the voice asks again.
 - UK English. Use short vowel sounds.
 
-## Known problem
-The voice is the tablet's text-to-speech (speechSynthesis). It is fine for whole words but poor at single
-phonics sounds. "t" comes out as "tuh", which adds an extra sound children shouldn't learn.
-The sound hints are in the HINT object in the script.
+## Voice
+Text-to-speech (speechSynthesis) cannot say pure phonics sounds: "t" comes out as "tuh", and "ah"/"aw" sound like
+"ar"/"or" in a UK voice. It is only the fallback now. The fix is the recorder: a grown-up records each sound once
+(Grown-ups > Record sounds). Recordings are trimmed of silence and played through Web Audio, so there is no lag.
+The fallback hint spellings are in the HINT object in the script.
 
 ## Next steps
-1. Let a parent record their own voice for each letter sound and use the recording instead of text-to-speech.
-   Store recordings in IndexedDB on the tablet.
+1. Record all 26 sounds on the tablet and check them with the child.
 2. Host it so it opens without a login (GitHub Pages from this repo) and can be added to the home screen.
-3. Maybe later: wrap it as a real Android app.
+   The microphone needs https (or a local file), so hosting also matters for recording.
+3. Later: one app with maths, shapes and colours alongside this. Wrap it as an Android app.
 
 ## Testing
 Open index.html in Chrome. Check it at tablet landscape (1280x800) and phone width (400px).

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2457c5">
+<title>Sound It Out Play</title>
 </head>
 <body>
-<title>Sound It Out Play</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -119,6 +119,30 @@ main{position:relative;overflow:hidden;padding:4px max(3vw,16px,env(safe-area-in
 @keyframes bob{50%{transform:translateY(-14px)}}
 @media(max-aspect-ratio:1/1){.lc .in{grid-template-columns:1fr;padding:20px}.arrows{align-items:flex-end;padding-bottom:16px}}
 @media(max-width:600px){.top h1{font-size:19px}.nav button{min-height:72px;font-size:14px}.nav button b{font-size:28px}.blends{grid-template-columns:repeat(2,minmax(0,1fr))}.bl{min-height:130px}}
+.panel{max-height:100%;overflow:auto}
+.vsel{max-width:230px;font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1px solid #d5dcec;background:#fff;color:var(--ink)}
+.btn2{padding:10px 16px;font-weight:600;border-radius:12px;background:#eef2fb;min-height:44px}
+/* recorder */
+.rec{place-items:stretch;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 16px}
+.rpanel{background:#fff;border-radius:28px;display:flex;flex-direction:column;gap:12px;padding:18px;color:var(--ink);height:100%;max-width:1000px;margin:0 auto;width:100%}
+.rtop{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rclose{background:var(--bg);color:#fff;border-radius:14px;padding:10px 22px;font-weight:700;font-size:18px}
+.rchips{display:flex;gap:8px;overflow-x:auto;flex:none;padding-bottom:4px}
+.rc{flex:none;min-width:48px;height:48px;padding:0 12px;border-radius:14px;background:#eef2fb;font:700 24px/1 Andika,sans-serif;border:3px solid transparent}
+.rc.wd{font-size:18px}
+.rc.ok{background:#c9f2ea}
+.rc.cur{border-color:var(--ink)}
+.rstage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.rbig{font:700 clamp(70px,18vmin,150px)/1 Andika,sans-serif;display:flex;align-items:center;gap:16px}
+.rbig i{font-style:normal;font-size:.8em}
+.rtip{margin:0;color:var(--soft);font-size:17px;max-width:560px}
+.rbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rbtns button{min-height:56px;padding:0 22px;border-radius:16px;background:#eef2fb;font-weight:700;font-size:20px}
+.rbtns button:disabled{opacity:.4}
+.rbtns .rrec{background:var(--v);color:#fff}
+.rrec.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.rmsg{margin:0;min-height:22px;font-size:15px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -132,7 +156,7 @@ main{position:relative;overflow:hidden;padding:4px max(3vw,16px,env(safe-area-in
   <main id="main">
     <section class="view" id="v-letters"><div class="wrap"><div class="track" id="track"></div><div class="arrows"><button id="prev" aria-label="Back">‹</button><button id="next" aria-label="Next">›</button></div></div></section>
     <section class="view" id="v-join" hidden><div class="chips" id="cons"></div><div class="blends" id="blends"></div></section>
-    <section class="view" id="v-words" hidden><div class="grid" id="wgrid"></div><div class="detail" id="detail" hidden></div></section>
+    <section class="view" id="v-words" hidden><div class="chips" id="wlen"><button class="chip" data-l="2" aria-pressed="false">at</button><button class="chip" data-l="3" aria-pressed="true">cat</button></div><div class="grid" id="wgrid"></div><div class="detail" id="detail" hidden></div></section>
     <section class="view" id="v-game" hidden>
       <div class="bar"><div class="chips"><button class="chip wide" data-m="pic" aria-pressed="true">Pictures</button><button class="chip wide" data-m="let" aria-pressed="false">Letters</button></div>
       <button class="say" id="again" aria-label="Say it again"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z"/></svg></button></div>
@@ -153,39 +177,71 @@ main{position:relative;overflow:hidden;padding:4px max(3vw,16px,env(safe-area-in
   <h2>Grown-ups</h2><p>Settings for the person helping.</p>
   <div class="row"><span>Age</span><div class="seg" data-k="lvl"><button data-x="0">2 to 3</button><button data-x="1">3 to 5</button></div></div>
   <div class="row"><span>Choices in Play</span><div class="seg" data-k="n"><button data-x="2">2</button><button data-x="3">3</button></div></div>
-  <div class="row"><span>Voice speed</span><div class="seg" data-k="speed"><button data-x="0.7">Slow</button><button data-x="0.9">Normal</button></div></div>
-  <div class="row"><span>Show capitals</span><div class="seg" data-k="caps"><button data-x="0">a</button><button data-x="1">A a</button></div></div>
-  <div class="row"><span>Stars</span><button class="seg" id="reset" style="padding:10px 16px;font-weight:600">Reset to 0</button></div>
+  <div class="row"><span>Voice speed</span><div class="seg" data-k="speed"><button data-x="0.8">Slow</button><button data-x="1">Normal</button></div></div>
+  <div class="row"><span>Voice</span><select class="vsel" id="vsel" aria-label="Voice"></select></div>
   <p class="note" id="vnote"></p>
+  <div class="row"><span>My voice<br><small class="note" id="recCount"></small></span><button class="btn2" id="openRec">Record sounds</button></div>
+  <div class="row"><span>Show capitals</span><div class="seg" data-k="caps"><button data-x="0">a</button><button data-x="1">A a</button></div></div>
+  <div class="row"><span>Stars</span><button class="btn2" id="reset">Reset to 0</button></div>
   <p class="note">Tip: Android screen pinning keeps a child inside this app. Turn it on in Settings › Security › App pinning.</p>
   <button class="close" id="closeSet">Done</button>
+</div></div>
+
+<div class="over rec" id="recO" hidden><div class="rpanel">
+  <div class="rtop"><div class="seg" id="rtabs"><button data-t="s">Sounds</button><button data-t="w">Short words</button><button data-t="p">Picture words</button></div><button class="rclose" id="recClose">Done</button></div>
+  <div class="rchips" id="rchips"></div>
+  <div class="rstage"><div class="rbig" id="rbig"></div><p class="rtip" id="rtip"></p>
+    <div class="rbtns"><button class="rrec" id="rrec">● Record</button><button id="rplay">▶ Play</button><button id="rdel">Delete</button><button id="rnext">Next ›</button></div>
+    <p class="rmsg" id="rmsg"></p></div>
 </div></div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LET=[['a','apple','🍎'],['b','ball','⚽'],['c','cat','🐱'],['d','dog','🐶'],['e','egg','🥚'],['f','fish','🐟'],['g','goat','🐐'],['h','hat','🎩'],['i','insect','🐞'],['j','jet','✈️'],['k','kite','🪁'],['l','lion','🦁'],['m','moon','🌙'],['n','net','🥅'],['o','octopus','🐙'],['p','pig','🐷'],['q','queen','👸'],['r','rabbit','🐰'],['s','sun','☀️'],['t','tiger','🐯'],['u','umbrella','☂️'],['v','van','🚐'],['w','web','🕸️'],['x','fox','🦊'],['y','yo-yo','🪀'],['z','zebra','🦓']];
+/* Text-to-speech fallback only. A grown-up's recording (Grown-ups > Record sounds) always wins. */
 const HINT={a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'aw',p:'puh',q:'kwuh',r:'rrr',s:'sss',t:'tuh',u:'uh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz'};
 const VS={a:'ah',e:'eh',i:'ih',o:'aw',u:'uh'};
-const WORDS=[['cat','🐱'],['dog','🐶'],['pig','🐷'],['sun','☀️'],['hat','🎩'],['bed','🛏️'],['hen','🐔'],['fox','🦊'],['cup','☕'],['bug','🐛'],['bus','🚌'],['van','🚐'],['net','🥅'],['web','🕸️'],['box','📦'],['bat','🦇'],['rat','🐀'],['pen','🖊️'],['map','🗺️'],['bin','🗑️']];
+const W2=[['up','⬆️'],['in','📥'],['on','🔛'],['at','📍'],['it','👉'],['am','🙋'],['if','❓'],['us','👫'],['ox','🐂']];
+const W3=[['cat','🐱'],['dog','🐶'],['pig','🐷'],['sun','☀️'],['hat','🎩'],['bed','🛏️'],['hen','🐔'],['fox','🦊'],['cup','☕'],['bug','🐛'],['bus','🚌'],['van','🚐'],['net','🥅'],['web','🕸️'],['box','📦'],['bat','🦇'],['rat','🐀'],['pen','🖊️'],['map','🗺️'],['bin','🗑️'],['cap','🧢'],['pan','🍳'],['leg','🦵'],['lip','👄'],['man','👨'],['nut','🥜'],['jet','✈️'],['ant','🐜'],['zip','🤐'],['six','6️⃣'],['ten','🔟'],['bag','👜'],['tap','🚰'],['red','🔴'],['kid','🧒'],['mug','🍺'],['log','🪵'],['hut','🛖']];
+const ALLW=[...W2,...W3];
 const CONS='m s t p n b d f g h l r c k j v w y z'.split(' ');
-const EX={};WORDS.forEach(([w,e])=>{EX[w.slice(0,2)]=EX[w.slice(0,2)]||[w,e]});
-let S={n:2,speed:0.9,caps:0,stars:0,lvl:0};
+const EX={};W3.forEach(([w,e])=>{EX[w.slice(0,2)]=EX[w.slice(0,2)]||[w,e]});
+let S={n:2,speed:1,caps:0,stars:0,lvl:0,voice:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem('sio')||'{}'))}catch(e){}
+S.speed=S.speed<0.85?0.8:1;
 const save=()=>{try{localStorage.setItem('sio',JSON.stringify(S))}catch(e){}};
-const paint=w=>[...w].map(c=>`<span class="${'aeiou'.includes(c)?'v':''}">${c}</span>`).join('');
+const isV=c=>'aeiou'.includes(c);
+const paint=w=>[...w].map(c=>`<span class="${isV(c)?'v':''}">${c}</span>`).join('');
 const L=c=>S.caps?c.toUpperCase()+c:c;
-
-/* voice */
-const ss=window.speechSynthesis;let voice=null,seq=0;
-function pickVoice(){if(!ss)return;const v=ss.getVoices();voice=v.find(x=>/en[-_]GB/i.test(x.lang)&&/google|female|libby|sonia/i.test(x.name))||v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;const n=$('#vnote');if(n)n.textContent=voice?'Voice: '+voice.name:'No English voice found. Check Settings › Text-to-speech on the tablet.'}
-if(ss){pickVoice();ss.onvoiceschanged=pickVoice}
-function say(t,rate=1){return new Promise(r=>{if(!ss){setTimeout(r,400);return}const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-GB';u.rate=rate*S.speed;u.pitch=1.15;let d=0;const f=()=>{if(!d){d=1;r()}};u.onend=f;u.onerror=f;setTimeout(f,3000);ss.speak(u)})}
-function stop(){seq++;if(ss)ss.cancel();return seq}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{const c=[...a];for(let i=c.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]]}return c};
+
+/* recordings: stored on the tablet in IndexedDB as trimmed 16-bit mono PCM, played with Web Audio (no start-up lag) */
+let ac=null,srcs=[];
+const RAW=new Map(),BUF=new Map();
+const DB=new Promise(res=>{try{const r=indexedDB.open('sio-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+async function dbDo(mode,fn){const db=await DB;if(!db)throw new Error('Storage is not available.');return new Promise((res,rej)=>{const t=db.transaction('rec',mode);fn(t.objectStore('rec'));t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)})}
+async function loadRecs(){const db=await DB;if(!db)return;await new Promise(res=>{const t=db.transaction('rec','readonly');const c=t.objectStore('rec').openCursor();c.onsuccess=()=>{const k=c.result;if(k){RAW.set(k.key,k.value);k.continue()}};t.oncomplete=t.onerror=()=>res()})}
+const has=k=>RAW.has(k);
+function buf(k){if(BUF.has(k))return BUF.get(k);const r=RAW.get(k);if(!r||!ac)return null;const b=ac.createBuffer(1,r.pcm.length,r.sr);const d=b.getChannelData(0);for(let i=0;i<r.pcm.length;i++)d[i]=r.pcm[i]/32767;BUF.set(k,b);return b}
+function playKeys(keys,gap=0){return new Promise(res=>{const bs=ac?keys.map(buf):[];if(!bs.length||bs.some(b=>!b)){res();return}if(ac.state==='suspended')ac.resume();let t=ac.currentTime+.02;const ns=bs.map(b=>{const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(t);t+=b.duration+gap;return s});srcs=ns;let d=0;const f=()=>{if(!d){d=1;res()}};ns[ns.length-1].onended=f;setTimeout(f,(t-ac.currentTime)*1000+400)})}
+
+/* text-to-speech */
+const ss=window.speechSynthesis;let voice=null,seq=0,gapNeeded=false;
+const isGB=v=>/en[-_]GB/i.test(v.lang);
+const voices=()=>ss?ss.getVoices().filter(v=>/^en/i.test(v.lang)):[];
+function pickVoice(){const v=voices();voice=v.find(x=>x.name===S.voice)||v.find(x=>isGB(x)&&/google/i.test(x.name))||v.find(isGB)||v[0]||null;fillVoices()}
+function fillVoices(){const sel=$('#vsel'),n=$('#vnote');if(!sel)return;const v=voices().sort((a,b)=>isGB(b)-isGB(a));sel.innerHTML=v.length?v.map(x=>`<option value="${esc(x.name)}"${voice&&x.name===voice.name?' selected':''}>${isGB(x)?'UK · ':''}${esc(x.name)}</option>`).join(''):'<option>No English voice</option>';n.textContent=!voice?'No English voice found. On the tablet: Settings › Text-to-speech.':isGB(voice)?'UK voice in use. Single letter sounds are still best recorded (My voice below).':'This voice is not UK English. On the tablet: Settings › System › Languages › Text-to-speech › Google › install "English (United Kingdom)", then reopen the app.'}
+if(ss){pickVoice();ss.onvoiceschanged=pickVoice}
+async function say(t,rate=1){if(!ss){await wait(300);return}const k=seq;if(gapNeeded){gapNeeded=false;await wait(80);if(k!==seq)return}
+  return new Promise(r=>{const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-GB';u.rate=rate*S.speed;u.pitch=1;let d=0,to=0;const f=()=>{if(!d){d=1;clearTimeout(to);r()}};u.onend=f;u.onerror=f;to=setTimeout(f,(1500+t.length*130)/u.rate);ss.speak(u)})}
+function stop(){seq++;if(ss&&(ss.speaking||ss.pending)){ss.cancel();gapNeeded=true}srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];return seq}
+const sound=c=>has('s:'+c)?playKeys(['s:'+c]):say(HINT[c]);
+const word=w=>has('w:'+w)?playKeys(['w:'+w]):say(w);
 
 /* sound effects */
-let ac=null;
 function tone(fs,type='sine',len=.14){if(!ac)return;let t=ac.currentTime;fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02);t+=len*.8})}
 const cheer=()=>tone([523,659,784,1047],'triangle',.16);
 const boop=()=>tone([220,180],'sine',.18);
@@ -195,8 +251,8 @@ $('#stars').textContent='★ '+S.stars;
 
 /* letters */
 const track=$('#track');let li=0;
-function drawLetters(){track.innerHTML=LET.map(([c,w,e],i)=>`<div class="lc" data-i="${i}"><div class="in"><div class="big ${'aeiou'.includes(c)?'v':''}">${L(c)}</div><div class="pic">${e}</div><div class="word">${paint(w)}</div></div></div>`).join('')}
-async function sayLetter(i){const k=stop();const [c,w]=LET[i];const el=track.children[i];el.classList.remove('talk');void el.offsetWidth;el.classList.add('talk');await say(HINT[c],.8);if(k!==seq)return;await wait(120);if(k!==seq)return;await say(c==='x'?'fox':w)}
+function drawLetters(){track.innerHTML=LET.map(([c,w,e],i)=>`<div class="lc" data-i="${i}"><div class="in"><div class="big ${isV(c)?'v':''}">${L(c)}</div><div class="pic">${e}</div><div class="word">${paint(w)}</div></div></div>`).join('')}
+async function sayLetter(i){const k=stop();const [c,w]=LET[i];const el=track.children[i];el.classList.remove('talk');void el.offsetWidth;el.classList.add('talk');await sound(c);if(k!==seq)return;await wait(250);if(k!==seq)return;await word(w)}
 track.addEventListener('click',e=>{const c=e.target.closest('.lc');if(c)sayLetter(+c.dataset.i)});
 const goL=i=>{li=Math.max(0,Math.min(LET.length-1,i));track.children[li].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})};
 $('#prev').onclick=()=>goL(li-1);$('#next').onclick=()=>goL(li+1);
@@ -205,25 +261,41 @@ let st;track.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{
 /* join */
 let cur='m';
 function drawJoin(){$('#cons').innerHTML=CONS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cur}">${L(c)}</button>`).join('');const vs=cur==='c'?'aou':'aeiou';$('#blends').innerHTML=[...vs].map(v=>{const ex=EX[cur+v];return`<button class="bl" data-v="${v}"><div class="pair"><span>${cur}</span><span class="v">${v}</span></div><div class="ex">${ex?`<i>${ex[1]}</i>${ex[0]}`:''}</div></button>`}).join('')}
-$('#cons').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cur=b.dataset.c;drawJoin();say(HINT[cur],.8)});
-$('#blends').addEventListener('click',async e=>{const b=e.target.closest('.bl');if(!b)return;const k=stop();const v=b.dataset.v;b.classList.remove('go');await say(HINT[cur==='c'?'k':cur],.8);if(k!==seq)return;await say(VS[v],.8);if(k!==seq)return;b.classList.add('go');const on=cur==='c'?'k':cur;await say(on+VS[v],.8);const ex=EX[cur+v];if(ex&&k===seq){await wait(200);await say(ex[0])}setTimeout(()=>b.classList.remove('go'),1400)});
+$('#cons').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cur=b.dataset.c;drawJoin();stop();sound(cur)});
+$('#blends').addEventListener('click',async e=>{const b=e.target.closest('.bl');if(!b)return;const k=stop();const v=b.dataset.v;b.classList.remove('go');
+  await sound(cur);if(k!==seq)return;await wait(200);if(k!==seq)return;await sound(v);if(k!==seq)return;await wait(250);if(k!==seq)return;b.classList.add('go');
+  if(has('s:'+cur)&&has('s:'+v))await playKeys(['s:'+cur,'s:'+v],-.04);else await say((cur==='c'?'k':cur)+VS[v]);
+  const ex=EX[cur+v];if(ex&&k===seq){await wait(300);if(k===seq)await word(ex[0])}setTimeout(()=>b.classList.remove('go'),1400)});
 
-/* words */
-$('#wgrid').innerHTML=WORDS.map(([w,e],i)=>`<button class="wc" data-i="${i}"><i>${e}</i><span class="word">${paint(w)}</span></button>`).join('');
-const det=$('#detail');
-$('#wgrid').addEventListener('click',e=>{const b=e.target.closest('.wc');if(b)openWord(+b.dataset.i)});
-function openWord(i){const [w,e]=WORDS[i];det.innerHTML=`<button class="back" aria-label="Back">‹</button><div class="pic">${e}</div><div class="tiles" id="tiles">${[...w].map((c,j)=>`<button class="tile ${'aeiou'.includes(c)?'v':''}" data-j="${j}">${c}</button>`).join('')}</div><button class="play" id="sound">Sound it out ▶</button>`;det.hidden=false;det.dataset.w=w;soundOut(w)}
-async function soundOut(w){const k=stop();const t=$('#tiles');t.classList.remove('all');const ts=[...t.children];for(let j=0;j<w.length;j++){if(k!==seq)return;ts.forEach(x=>x.classList.remove('on'));ts[j].classList.add('on');await say(HINT[w[j]],.8);await wait(150)}if(k!==seq)return;ts.forEach(x=>x.classList.remove('on'));t.classList.add('all');await say(w,.9);if(k===seq){await wait(300);await say(w)}setTimeout(()=>t.classList.remove('all'),900)}
-det.addEventListener('click',e=>{if(e.target.closest('.back')){stop();det.hidden=true;return}if(e.target.closest('#sound')){soundOut(det.dataset.w);return}const t=e.target.closest('.tile');if(t){stop();t.classList.add('on');say(HINT[t.textContent],.8);setTimeout(()=>t.classList.remove('on'),600)}});
+/* words: 2-letter and 3-letter */
+let wl=3;const det=$('#detail');
+function drawWords(){document.querySelectorAll('#wlen [data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===wl));$('#wgrid').innerHTML=(wl===2?W2:W3).map(([w,e])=>`<button class="wc" data-w="${w}" data-e="${e}"><i>${e}</i><span class="word">${paint(w)}</span></button>`).join('');$('#wgrid').scrollTop=0}
+$('#wlen').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;wl=+b.dataset.l;drawWords()});
+$('#wgrid').addEventListener('click',e=>{const b=e.target.closest('.wc');if(b)openWord(b.dataset.w,b.dataset.e)});
+function openWord(w,e){det.innerHTML=`<button class="back" aria-label="Back">‹</button><div class="pic">${e}</div><div class="tiles" id="tiles">${[...w].map((c,j)=>`<button class="tile ${isV(c)?'v':''}" data-j="${j}">${c}</button>`).join('')}</div><button class="play" id="sound">Sound it out ▶</button>`;det.hidden=false;det.dataset.w=w;soundOut(w)}
+async function soundOut(w){const k=stop();const t=$('#tiles');t.classList.remove('all');const ts=[...t.children];
+  for(let j=0;j<w.length;j++){if(k!==seq)return;ts.forEach(x=>x.classList.remove('on'));ts[j].classList.add('on');await sound(w[j]);if(k!==seq)return;await wait(300)}
+  ts.forEach(x=>x.classList.remove('on'));t.classList.add('all');await word(w);setTimeout(()=>t.classList.remove('all'),900)}
+det.addEventListener('click',e=>{if(e.target.closest('.back')){stop();det.hidden=true;return}if(e.target.closest('#sound')){soundOut(det.dataset.w);return}const t=e.target.closest('.tile');if(t){stop();t.classList.add('on');sound(t.textContent);setTimeout(()=>t.classList.remove('on'),600)}});
 
-/* game */
+/* game: every item comes up once before any repeats; distractors are the least-seen items */
 let mode='pic',target=null,busy=false;
-const pick=(a,n)=>{const c=[...a];for(let i=c.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,n)};
-const POOL_L=LET.filter(x=>!'qx'.includes(x[0]));
-function round(){busy=false;const pool=mode==='pic'?WORDS:POOL_L;const opts=pick(pool,S.n);target=opts[Math.random()*opts.length|0];const cs=$('#cards');cs.style.gridTemplateColumns=`repeat(${S.n},minmax(0,1fr))`;cs.innerHTML=opts.map(o=>mode==='pic'?`<button class="gc" data-k="${o[0]}"><i>${o[1]}</i><span class="word">${paint(o[0])}</span></button>`:`<button class="gc" data-k="${o[0]}"><span class="big ${'aeiou'.includes(o[0])?'v':''}">${L(o[0])}</span></button>`).join('');prompt()}
-function prompt(){stop();if(!target)return;if(mode==='pic')say('Find the '+target[0]+'!');else{say('Find '+HINT[target[0]]+'.',.85).then(()=>say(HINT[target[0]]+', like '+target[1],.85))}}
+const POOLS={pic:W3,let:LET.filter(x=>!'qx'.includes(x[0]))};
+const G={};
+for(const m in POOLS){const n=POOLS[m].length;G[m]={q:[],last:-1,seen:new Array(n).fill(0),prev:[]}}
+function nextTarget(g,n){if(!g.q.length){g.q=shuffle([...Array(n).keys()]);if(g.q[0]===g.last)g.q.push(g.q.shift())}return g.last=g.q.shift()}
+function round(){busy=false;const pool=POOLS[mode],g=G[mode];const ti=nextTarget(g,pool.length);
+  const others=shuffle(pool.map((_,i)=>i).filter(i=>i!==ti&&!g.prev.includes(i))).sort((a,b)=>g.seen[a]-g.seen[b]).slice(0,S.n-1);
+  const opts=shuffle([ti,...others]);opts.forEach(i=>g.seen[i]++);g.prev=opts;target=pool[ti];
+  const cs=$('#cards');cs.style.gridTemplateColumns=`repeat(${S.n},minmax(0,1fr))`;
+  cs.innerHTML=opts.map(i=>{const o=pool[i];return mode==='pic'?`<button class="gc" data-k="${o[0]}"><i>${o[1]}</i><span class="word">${paint(o[0])}</span></button>`:`<button class="gc" data-k="${o[0]}"><span class="big ${isV(o[0])?'v':''}">${L(o[0])}</span></button>`}).join('');prompt()}
+async function prompt(){const k=stop();if(!target)return;
+  if(mode==='pic'){const w=target[0];if(has('w:'+w)){await say('Find the');if(k===seq)await word(w)}else await say('Find the '+w+'!');return}
+  const c=target[0];await say('Find');if(k!==seq)return;await sound(c);if(k!==seq)return;await wait(500);if(k!==seq)return;await sound(c);if(k!==seq)return;await wait(200);if(k===seq)await word(target[1])}
 $('#again').onclick=prompt;
-$('#cards').addEventListener('click',async e=>{const b=e.target.closest('.gc');if(!b||busy)return;const k=b.dataset.k;if(k===target[0]){busy=true;stop();b.classList.add('win');[...b.parentNode.children].forEach(x=>x!==b&&x.classList.add('dim'));star();await say(mode==='pic'?'Yes! '+k+'!':'Yes! '+HINT[k]+'!');setTimeout(round,700)}else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');boop();stop();await say(mode==='pic'?"That's a "+k+'.':"That's "+HINT[k]+'.');prompt()}});
+$('#cards').addEventListener('click',async e=>{const b=e.target.closest('.gc');if(!b||busy)return;const key=b.dataset.k;
+  if(key===target[0]){busy=true;const k=stop();b.classList.add('win');[...b.parentNode.children].forEach(x=>x!==b&&x.classList.add('dim'));star();await say('Yes!');if(k===seq)await(mode==='pic'?word(key):sound(key));setTimeout(round,700)}
+  else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');boop();const k=stop();await say("That's");if(k!==seq)return;await(mode==='pic'?word(key):sound(key));if(k===seq)prompt()}});
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));round()});
 
 /* nav */
@@ -242,14 +314,61 @@ const hold=()=>{gear.classList.add('hold');ht=setTimeout(()=>{gear.classList.rem
 const unhold=()=>{gear.classList.remove('hold');clearTimeout(ht)};
 gear.addEventListener('pointerdown',hold);['pointerup','pointerleave','pointercancel'].forEach(t=>gear.addEventListener(t,unhold));
 gear.addEventListener('contextmenu',e=>e.preventDefault());
-function syncSet(){document.querySelectorAll('.seg[data-k]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[s.dataset.k])===b.dataset.x)))}
+function syncSet(){document.querySelectorAll('.seg[data-k]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[s.dataset.k])===b.dataset.x)));const n=LET.filter(x=>has('s:'+x[0])).length;$('#recCount').textContent=n+' of 26 sounds recorded'}
 function openSet(){stop();syncSet();pickVoice();$('#setO').hidden=false}
 document.querySelectorAll('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[s.dataset.k]=+b.dataset.x;save();syncSet()}));
+$('#vsel').onchange=e=>{S.voice=e.target.value;save();pickVoice();stop();say('Hello! Cat, dog, sun.')};
 $('#reset').onclick=()=>{S.stars=0;save();$('#stars').textContent='★ 0'};
 function applyLvl(){document.querySelector('.nav [data-v=join]').hidden=!S.lvl;if(!S.lvl&&view==='join')show('letters')}
 $('#closeSet').onclick=()=>{$('#setO').hidden=true;drawLetters();drawJoin();applyLvl();if(view==='game')round()};
 
-drawLetters();drawJoin();applyLvl();
+/* recorder: a grown-up records each letter sound and word once */
+const STOPC='bcdgjkpt',CONT='flmnrsvz',SP={c:'k'};
+let rtab='s',ri=0,stream=null,mr=null,chunks=[],rt=0;
+const PW=[...new Map(LET.map(x=>[x[1],x[2]])).entries()];
+function recItems(){return rtab==='s'?LET.map(x=>({k:'s:'+x[0],c:x[0]})):(rtab==='w'?ALLW:PW).map(([w,e])=>({k:'w:'+w,w,e}))}
+function tip(it){if(!it.c)return'Say the whole word clearly, at your normal speed.';const c=it.c,w=LET.find(x=>x[0]===c)[1],p=SP[c]||c;
+  if(isV(c))return`The short sound at the start of "${w}". Not the letter name.`;
+  if(c==='x')return'Say "ks", the sound at the end of "fox".';
+  if(c==='q')return'Say "kw", as at the start of "queen".';
+  if(STOPC.includes(c))return`Short and crisp, as at the start of "${w}": "${p}", not "${p}uh". A whisper helps.`;
+  if(CONT.includes(c))return`Stretch it, as at the start of "${w}": "${p}${p}${p}". No "uh" on the end.`;
+  return`The sound at the start of "${w}". Keep it short, with no "uh" on the end.`}
+const msg=t=>$('#rmsg').textContent=t;
+function drawRec(){const its=recItems();ri=Math.max(0,Math.min(ri,its.length-1));const it=its[ri];
+  $('#rtabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===rtab));
+  $('#rchips').innerHTML=its.map((x,i)=>`<button class="rc${x.c?'':' wd'}${has(x.k)?' ok':''}${i===ri?' cur':''}" data-i="${i}">${x.c||x.w}</button>`).join('');
+  const cc=$('#rchips').children[ri];if(cc)cc.scrollIntoView({inline:'center',block:'nearest'});
+  $('#rbig').innerHTML=it.c?`<span class="${isV(it.c)?'v':''}">${it.c}</span>`:`<i>${it.e}</i><span>${paint(it.w)}</span>`;
+  $('#rtip').textContent=tip(it);$('#rplay').disabled=$('#rdel').disabled=!has(it.k);
+  const done=its.filter(x=>has(x.k)).length;if(!(mr&&mr.state==='recording'))msg(`${done} of ${its.length} recorded here.`)}
+function trim(b){const sr=b.sampleRate,n=b.length;const d=new Float32Array(n);for(let ch=0;ch<b.numberOfChannels;ch++){const x=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]+=x[i]/b.numberOfChannels}
+  const win=Math.round(sr*.01),nw=Math.floor(n/win);if(nw<5)return null;const rms=new Float32Array(nw);let pk=0;
+  for(let w=0;w<nw;w++){let s=0;for(let i=w*win;i<(w+1)*win;i++)s+=d[i]*d[i];rms[w]=Math.sqrt(s/win);if(rms[w]>pk)pk=rms[w]}
+  if(pk<.01)return null;const thr=Math.max(pk*.1,.006);let a=0,z=nw-1;while(a<nw&&rms[a]<thr)a++;while(z>a&&rms[z]<thr)z--;
+  const seg=d.subarray(Math.max(0,(a-3)*win),Math.min(n,(z+8)*win));let mx=0;for(let i=0;i<seg.length;i++)mx=Math.max(mx,Math.abs(seg[i]));
+  const g=Math.min(8,.9/mx),fade=Math.round(sr*.008),pcm=new Int16Array(seg.length);
+  for(let i=0;i<seg.length;i++){const f=i<fade?i/fade:(i>seg.length-fade?(seg.length-i)/fade:1);pcm[i]=Math.max(-32767,Math.min(32767,Math.round(seg[i]*g*f*32767)))}
+  return{sr,pcm}}
+async function startRec(){stop();try{if(!stream)stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){msg('The microphone is blocked. Allow the microphone for this page in Chrome (the icon left of the address), then try again.');return}
+  chunks=[];mr=new MediaRecorder(stream);mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};mr.onstop=finish;mr.start();
+  $('#rrec').classList.add('on');$('#rrec').textContent='■ Stop';msg('Recording… speak now.');rt=setTimeout(stopRec,rtab==='s'?2500:3500)}
+function stopRec(){clearTimeout(rt);if(mr&&mr.state==='recording')mr.stop()}
+async function finish(){$('#rrec').classList.remove('on');$('#rrec').textContent='● Record';const it=recItems()[ri];
+  try{const b=await ac.decodeAudioData(await new Blob(chunks,{type:mr.mimeType}).arrayBuffer());const r=trim(b);
+    if(!r){msg('That was too quiet. Hold the tablet closer and try again.');return}
+    await dbDo('readwrite',s=>s.put(r,it.k));RAW.set(it.k,r);BUF.delete(it.k);drawRec();msg('Saved. Listen back, then tap Next.');stop();playKeys([it.k])}
+  catch(e){msg('Could not save that recording: '+(e&&e.message||e))}}
+$('#openRec').onclick=()=>{if(!ac)return;$('#setO').hidden=true;$('#recO').hidden=false;drawRec()};
+$('#rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||(mr&&mr.state==='recording'))return;rtab=b.dataset.t;ri=0;drawRec()});
+$('#rchips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||(mr&&mr.state==='recording'))return;ri=+b.dataset.i;drawRec()});
+$('#rrec').onclick=()=>{if(mr&&mr.state==='recording')stopRec();else startRec()};
+$('#rplay').onclick=()=>{stop();playKeys([recItems()[ri].k])};
+$('#rdel').onclick=async()=>{const k=recItems()[ri].k;try{await dbDo('readwrite',s=>s.delete(k));RAW.delete(k);BUF.delete(k);drawRec()}catch(e){msg('Could not delete: '+e.message)}};
+$('#rnext').onclick=()=>{if(mr&&mr.state==='recording')return;ri=(ri+1)%recItems().length;drawRec()};
+$('#recClose').onclick=()=>{stopRec();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}stop();$('#recO').hidden=true;$('#setO').hidden=false;syncSet()};
+
+drawLetters();drawJoin();drawWords();applyLvl();loadRecs();
 }
 </script>
 
