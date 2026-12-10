@@ -22,7 +22,7 @@ Everything is in one file: index.html (HTML, CSS and JavaScript, no build step).
   Letter sounds (keys s_a..s_z) are cut out of the UK words, not generated alone: HeyGen and text-to-speech
   both add "uh" to a lone t, b, d, g. Sources: vowels from at/egg/it/ox/up, t from "at", p from "up", c/k from "ink",
   x from "fox", s from "yes", f from "off", z from "buzz", m from "gum", n from "fin", l from "ball", h from "hat",
-  v from "van", w from "web", y from "yum", r from "run", q from "quiz"; b/d/g/j are the start of bat/dig/gas/jam
+  v from "van", w from "web", y from "yum", r from "run", q (/kw/, k plus the w glide) from "quick"; b/d/g/j are the start of bat/dig/gas/jam
   clipped just into the vowel. Continuants (f, s, z, v, m, n, l, r) are stretched so a child can hear them.
   voice.js is the UK pronunciation model; grown-up recordings are an optional override.
 
